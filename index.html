@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuộc Gọi Giả Tiếng Anh - Bé Luyện Nghe Mã Đăng Nhập</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nghe Tiếng Anh" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { touch-action: manipulation; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      min-height: 100vh;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(34, 197, 94, 0); }
+    }
+    @keyframes soundWave {
+      0%, 100% { height: 8px; }
+      50% { height: 28px; }
+    }
+    .ring-pulse {
+      animation: ringPulse 1.5s infinite ease-in-out;
+    }
+    .wave-bar {
+      animation: soundWave 0.7s infinite ease-in-out;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased p-3 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur rounded-3xl shadow-sm border border-white p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-md">
+          📞
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Cuộc Gọi Tiếng Anh Cho Bé (7 Tuổi)
+          </h1>
+          <p class="text-sm text-slate-600">
+            Luyện nghe nhận <span class="font-semibold text-indigo-600">Mã đăng nhập (Number)</span> &amp; <span class="font-semibold text-indigo-600">Đơn vị gọi đến</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls: Speed & Sound -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Tốc độ nói">
+          <button id="btn-speed-slow" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-indigo-600 text-white transition">
+            🐢 Chậm (0.75x)
+          </button>
+          <button id="btn-speed-normal" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            🐇 Vừa (0.95x)
+          </button>
+        </div>
+        <button id="btn-test-voice" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+          🗣️ Thử giọng đọc
+        </button>
+        <button id="btn-mute" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+          🔊 Âm thanh: Bật
+        </button>
+      </div>
+    </header>
+
+    <!-- Scenario Selector -->
+    <section class="bg-white/90 backdrop-blur rounded-3xl shadow-sm border border-white p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Chọn bài luyện nghe (3 tình huống)</h2>
+        <span id="score-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+          ⭐ Điểm của bé: 0 / 3 bài
+        </span>
+      </div>
+      <div id="scenario-tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Main Two-Column Area -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Phone Simulator -->
+      <section class="lg:col-span-5 bg-slate-900 text-white rounded-[2rem] shadow-xl p-5 sm:p-6 border-4 border-slate-800 relative overflow-hidden">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-4">
+          <span id="call-status-label" class="font-semibold text-emerald-400">● Sẵn sàng gọi</span>
+          <span id="call-timer" class="font-mono">00:00</span>
+        </div>
+
+        <!-- Caller Card -->
+        <div class="text-center py-4 space-y-3">
+          <div id="caller-avatar" class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-5xl shadow-lg">
+            👩‍🏫
+          </div>
+          <div>
+            <div id="caller-name-display" class="text-xl font-bold">Miss Lily</div>
+            <div id="caller-unit-hint" class="text-sm text-indigo-300">Cuộc gọi đến... (Bé hãy nghe kỹ nhé!)</div>
+          </div>
+
+          <!-- Audio engine & voice selector -->
+          <div class="mx-auto max-w-xs space-y-1.5 text-left">
+            <div class="flex items-center justify-between gap-2 bg-slate-800/90 rounded-xl px-3 py-1.5 text-[11px]">
+              <span class="text-slate-300 font-semibold">Nguồn giọng:</span>
+              <select id="voice-mode-select" class="bg-slate-900 text-emerald-300 font-semibold rounded-lg px-2 py-1 border border-slate-700 focus:outline-none">
+                <option value="auto">Tự động (Ưu tiên MP3 rõ nét)</option>
+                <option value="mp3">Giọng MP3 trực tuyến (Mỹ)</option>
+                <option value="webspeech">Giọng trình duyệt (Web Speech)</option>
+              </select>
+            </div>
+            <div id="voice-select-wrap" class="hidden flex items-center justify-between gap-2 bg-slate-800/90 rounded-xl px-3 py-1.5 text-[11px]">
+              <span class="text-slate-300 font-semibold">Giọng đọc:</span>
+              <select id="voice-list-select" class="bg-slate-900 text-indigo-300 font-semibold rounded-lg px-2 py-1 border border-slate-700 max-w-[170px] truncate focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Audio status notice -->
+          <div id="tts-status-banner" class="hidden mx-auto max-w-xs rounded-xl bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 text-[11px] text-amber-200"></div>
+
+          <!-- Speaking Wave -->
+          <div id="speaking-indicator" class="h-8 flex items-center justify-center gap-1.5 opacity-0 transition-opacity">
+            <span class="w-1.5 bg-emerald-400 rounded-full wave-bar"></span>
+            <span class="w-1.5 bg-emerald-400 rounded-full wave-bar"></span>
+            <span class="w-1.5 bg-emerald-400 rounded-full wave-bar"></span>
+            <span class="w-1.5 bg-emerald-400 rounded-full wave-bar"></span>
+            <span class="w-1.5 bg-emerald-400 rounded-full wave-bar"></span>
+          </div>
+        </div>
+
+        <!-- Step Progress inside Call -->
+        <div class="bg-slate-800/80 rounded-2xl p-3.5 mb-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-300">
+            <span>Tiến trình cuộc gọi</span>
+            <span id="step-counter" class="font-bold text-amber-300">Bước 0 / 4</span>
+          </div>
+          <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div id="step-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="current-prompt-vi" class="text-xs text-slate-300 pt-1">
+            Bấm nút xanh <strong class="text-emerald-400">Nghe máy</strong> để bắt đầu cuộc gọi giả!
+          </p>
+        </div>
+
+        <!-- Action Buttons on Phone -->
+        <div class="space-y-2.5">
+          <div id="idle-controls" class="flex justify-center">
+            <button id="btn-answer-call" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 ring-pulse transition">
+              <span>📞</span> Nghe máy (Start Call)
+            </button>
+          </div>
+
+          <div id="active-controls" class="hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-replay-step" type="button" class="py-3 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                <span>🔁</span> Nghe lại câu này
+              </button>
+              <button id="btn-next-step" type="button" class="py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-1.5 transition">
+                <span>⏭️</span> Câu tiếp theo
+              </button>
+            </div>
+            <button id="btn-listen-all" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+              <span>🎧</span> Nghe lại cả cuộc gọi từ đầu
+            </button>
+          </div>
+        </div>
+
+        <!-- Toggle Script for Parents / Review -->
+        <div class="mt-4 pt-4 border-t border-slate-800">
+          <button id="btn-toggle-script" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-xs font-semibold text-amber-300 flex items-center justify-between transition">
+            <span>👁️ Hiện lời thoại tiếng Anh &amp; Dịch (Cho bố mẹ xem)</span>
+            <span id="script-toggle-state">Đang ẩn</span>
+          </button>
+          <div id="script-box" class="hidden mt-3 bg-slate-950/80 rounded-2xl p-3.5 max-h-60 overflow-y-auto space-y-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- Right: Listening Questions & Answer Pad -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Listening Tips Card -->
+        <div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5">
+          <h3 class="font-bold text-amber-900 text-sm sm:text-base flex items-center gap-2 mb-2">
+            <span>💡</span> Lưu ý khi bé nghe điện thoại tiếng Anh
+          </h3>
+          <ul class="text-xs sm:text-sm text-amber-900/90 space-y-1.5 list-disc pl-5">
+            <li><strong>Đơn vị gọi đến:</strong> Nghe cụm <em>"calling from..."</em> (gọi từ câu lạc bộ/ứng dụng nào).</li>
+            <li><strong>Tên người gọi:</strong> Nghe cụm <em>"This is..."</em> hoặc <em>"My name is..."</em>.</li>
+            <li><strong>Câu hỏi tương tác:</strong> Khi người gọi hỏi <em>"What is your name?"</em> hoặc <em>"How old are you?"</em>, bé hãy nói to câu trả lời bằng tiếng Anh rồi bấm <strong>Câu tiếp theo</strong>!</li>
+            <li><strong>Mã số (Number):</strong> Nghe cụm <em>"Your login code is..."</em> — người gọi sẽ đọc chậm từng số và nhắc lại 1 lần.</li>
+          </ul>
+        </div>
+
+        <!-- Interactive Quiz Form -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-white p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">📝 Phiếu Trả Lời Của Bé</h2>
+            <button id="btn-reset-quiz" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline">
+              Làm lại bài này
+            </button>
+          </div>
+
+          <!-- Q1: Which Unit / Organization -->
+          <div class="space-y-2">
+            <label class="block text-sm font-bold text-slate-800">
+              1. Cuộc gọi này đến từ <span class="text-indigo-600">đơn vị nào</span>? (Calling from...)
+            </label>
+            <div id="q-unit-options" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Q2: Who is calling -->
+          <div class="space-y-2">
+            <label class="block text-sm font-bold text-slate-800">
+              2. <span class="text-indigo-600">Ai</span> là người gọi điện cho bé?
+            </label>
+            <div id="q-caller-options" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Q3: Secret Keyword / Extra Listening -->
+          <div class="space-y-2">
+            <label id="q-extra-label" class="block text-sm font-bold text-slate-800">
+              3. Người gọi nhắc đến điều gì đặc biệt?
+            </label>
+            <div id="q-extra-options" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Q4: Login Code Keypad -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-bold text-slate-800">
+              4. Bé nghe được <span class="text-indigo-600">Mã đăng nhập (4 chữ số)</span> là gì?
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <input
+                id="code-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="Nhập 4 số (VD: 1234)"
+                class="flex-1 text-center text-2xl font-extrabold tracking-[0.4em] py-3 px-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none bg-slate-50"
+              />
+              <button id="btn-clear-code" type="button" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700 transition">
+                ⌫ Xóa
+              </button>
+            </div>
+            <!-- Kid-friendly number buttons -->
+            <div id="number-pad" class="grid grid-cols-5 gap-2 pt-1"></div>
+          </div>
+
+          <!-- Submit & Feedback -->
+          <div class="pt-2 space-y-3">
+            <button id="btn-check-answers" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-md transition">
+              ✅ Kiểm tra đáp án &amp; Mở khóa tài khoản
+            </button>
+            <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm font-medium"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- Version Footer -->
+    <footer class="text-center text-xs text-slate-500 py-3">
+      Cuộc Gọi Tiếng Anh Cho Bé • Phiên bản: <strong class="text-slate-700">v1.0 (01/12/2026)</strong>
+    </footer>
+  </div>
+
+  <script>
+    const SCENARIOS = [
+      {
+        id: 'sunny',
+        title: 'Bài 1: Sunny Kids Club',
+        badge: 'Dễ',
+        avatar: '👩‍🏫',
+        callerName: 'Miss Lily',
+        unitName: 'Sunny Kids Club',
+        code: '4825',
+        extraQuestion: '3. Miss Lily nói phần thưởng khi đăng nhập là gì?',
+        extraCorrect: 'A cute yellow star',
+        extraOptions: ['A cute yellow star', 'A red apple', 'A blue bicycle'],
+        unitOptions: ['Sunny Kids Club', 'Star Math App', 'Happy Zoo English'],
+        callerOptions: ['Miss Lily', 'Robot Bob', 'Teacher Ben'],
+        steps: [
+          {
+            speaker: 'Miss Lily',
+            en: 'Hello! Ring, ring! This is Miss Lily calling from Sunny Kids Club.',
+            vi: 'Xin chào! Cô Lily gọi từ câu lạc bộ Sunny Kids Club đây.',
+            tip: 'Nghe kỹ tên người gọi (Miss Lily) và đơn vị (Sunny Kids Club).'
+          },
+          {
+            speaker: 'Miss Lily',
+            en: 'What is your name? And how old are you? Are you seven years old?',
+            vi: 'Con tên là gì? Con mấy tuổi rồi? Có phải con 7 tuổi không?',
+            tip: 'Bé hãy trả lời to bằng tiếng Anh: "My name is... I am seven years old!" rồi bấm Câu tiếp theo.'
+          },
+          {
+            speaker: 'Miss Lily',
+            en: 'Great! Now, listen carefully to your login code. The numbers are: four, eight, two, five. I repeat: four, eight, two, five.',
+            vi: 'Tuyệt vời! Bây giờ con nghe kỹ mã đăng nhập nhé: 4, 8, 2, 5. Cô nhắc lại: 4, 8, 2, 5.',
+            tip: 'Tập trung nghe 4 con số (Number) để điền vào ô Mã đăng nhập!'
+          },
+          {
+            speaker: 'Miss Lily',
+            en: 'When you log in, you will get a cute yellow star! Goodbye and see you soon!',
+            vi: 'Khi đăng nhập, con sẽ nhận được một ngôi sao màu vàng dễ thương! Tạm biệt con!',
+            tip: 'Nghe phần thưởng cuối cuộc gọi: "a cute yellow star".'
+          }
+        ]
+      },
+      {
+        id: 'math',
+        title: 'Bài 2: Star Math App',
+        badge: 'Trung bình',
+        avatar: '🤖',
+        callerName: 'Robot Bob',
+        unitName: 'Star Math App',
+        code: '7193',
+        extraQuestion: '3. Robot Bob thích con vật nào?',
+        extraCorrect: 'A green frog',
+        extraOptions: ['A green frog', 'A brown dog', 'A white cat'],
+        unitOptions: ['Sunny Kids Club', 'Star Math App', 'Happy Zoo English'],
+        callerOptions: ['Miss Lily', 'Robot Bob', 'Teacher Ben'],
+        steps: [
+          {
+            speaker: 'Robot Bob',
+            en: 'Beep boop! Hello friend! My name is Robot Bob. I am calling from Star Math App.',
+            vi: 'Bíp búp! Xin chào bạn nhỏ! Tôi là Robot Bob, gọi từ ứng dụng Star Math App.',
+            tip: 'Nghe kỹ tên người gọi (Robot Bob) và tên ứng dụng (Star Math App).'
+          },
+          {
+            speaker: 'Robot Bob',
+            en: 'Can you count from one to three? One, two, three! Good job!',
+            vi: 'Bạn có thể đếm từ 1 đến 3 không? 1, 2, 3! Giỏi lắm!',
+            tip: 'Bé hãy đếm theo Robot Bob: "One, two, three!" rồi bấm Câu tiếp theo.'
+          },
+          {
+            speaker: 'Robot Bob',
+            en: 'Here is your secret login number: seven, one, nine, three. Listen again: seven, one, nine, three.',
+            vi: 'Đây là mã số bí mật của bạn: 7, 1, 9, 3. Nghe lại nhé: 7, 1, 9, 3.',
+            tip: 'Nghe thật kỹ 4 số: seven (7), one (1), nine (9), three (3).'
+          },
+          {
+            speaker: 'Robot Bob',
+            en: 'Have fun learning math with my friend, a green frog! Bye bye!',
+            vi: 'Chúc bạn học toán vui vẻ cùng người bạn của tôi là chú ếch xanh! Tạm biệt!',
+            tip: 'Nghe tên con vật ở cuối câu: "a green frog".'
+          }
+        ]
+      },
+      {
+        id: 'zoo',
+        title: 'Bài 3: Happy Zoo English',
+        badge: 'Thử thách',
+        avatar: '🦁',
+        callerName: 'Teacher Ben',
+        unitName: 'Happy Zoo English',
+        code: '3609',
+        extraQuestion: '3. Hôm nay trời ở sở thú thế nào?',
+        extraCorrect: 'Sunny and warm',
+        extraOptions: ['Sunny and warm', 'Rainy and cold', 'Windy and dark'],
+        unitOptions: ['Sunny Kids Club', 'Star Math App', 'Happy Zoo English'],
+        callerOptions: ['Miss Lily', 'Robot Bob', 'Teacher Ben'],
+        steps: [
+          {
+            speaker: 'Teacher Ben',
+            en: 'Good morning! This is Teacher Ben calling from Happy Zoo English.',
+            vi: 'Chào buổi sáng! Thầy Ben gọi từ Happy Zoo English đây.',
+            tip: 'Nghe kỹ tên thầy giáo (Teacher Ben) và đơn vị (Happy Zoo English).'
+          },
+          {
+            speaker: 'Teacher Ben',
+            en: 'What is your favorite animal? Do you like lions or pandas? Tell me!',
+            vi: 'Con thích con vật nào nhất? Con thích sư tử hay gấu trúc? Nói cho thầy nghe nào!',
+            tip: 'Bé hãy trả lời to: "I like..." rồi bấm Câu tiếp theo.'
+          },
+          {
+            speaker: 'Teacher Ben',
+            en: 'Awesome! Your account code is: three, six, zero, nine. One more time: three, six, zero, nine.',
+            vi: 'Tuyệt lắm! Mã tài khoản của con là: 3, 6, 0, 9. Một lần nữa nhé: 3, 6, 0, 9.',
+            tip: 'Chú ý số 0 đọc là "zero"!'
+          },
+          {
+            speaker: 'Teacher Ben',
+            en: 'Today at the zoo it is sunny and warm. See you in class!',
+            vi: 'Hôm nay ở sở thú trời nắng và ấm áp. Hẹn gặp con trong lớp học nhé!',
+            tip: 'Nghe thời tiết ở sở thú: "sunny and warm".'
+          }
+        ]
+      }
+    ];
+
+    let currentScenarioIdx = 0;
+    let currentStepIdx = -1;
+    let speechRate = 0.75;
+    let isMuted = false;
+    let isScriptVisible = false;
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let completedScenarios = new Set();
+
+    let selectedAnswers = {
+      unit: '',
+      caller: '',
+      extra: ''
+    };
+
+    const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+      ? new (window.AudioContext || window.webkitAudioContext)()
+      : null;
+
+    function playTone(freq, duration = 0.12, type = 'sine') {
+      if (isMuted || !audioCtx) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function playRingtone() {
+      playTone(660, 0.12);
+      setTimeout(() => playTone(880, 0.18), 130);
+    }
+
+    let availableVoices = [];
+    let currentUtterance = null;
+    let activeAudio = null;
+    let playbackToken = 0;
+    let voiceMode = 'auto'; // 'auto' | 'mp3' | 'webspeech'
+
+    function populateVoiceList() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById('voice-list-select');
+      if (!select) return;
+      const enVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const list = enVoices.length ? enVoices : availableVoices;
+      select.innerHTML = '';
+      if (list.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Không tìm thấy giọng máy';
+        select.appendChild(opt);
+        return;
+      }
+      list.forEach((v, i) => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (i === 0 || /samantha|google us|aria|jenny|zira/i.test(v.name)) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoiceList();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = populateVoiceList;
+      }
+    }
+
+    function showTtsNotice(msg) {
+      const banner = document.getElementById('tts-status-banner');
+      if (!banner) return;
+      if (msg) {
+        banner.textContent = msg;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function stopAllSpeech() {
+      playbackToken += 1;
+      if (activeAudio) {
+        try {
+          activeAudio.pause();
+          activeAudio.onended = null;
+          activeAudio.onerror = null;
+          activeAudio.src = '';
+        } catch (e) {}
+        activeAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      currentUtterance = null;
+      const indicator = document.getElementById('speaking-indicator');
+      if (indicator) indicator.classList.add('opacity-0');
+    }
+
+    function splitIntoChunks(text) {
+      const raw = text.match(/[^.!?]+[.!?]*/g) || [text];
+      const chunks = [];
+      raw.forEach(part => {
+        const trimmed = part.trim();
+        if (!trimmed) return;
+        if (trimmed.length <= 140) {
+          chunks.push(trimmed);
+        } else {
+          trimmed.split(/,\s*/).forEach(sub => {
+            if (sub.trim()) chunks.push(sub.trim());
+          });
+        }
+      });
+      return chunks.length ? chunks : [text];
+    }
+
+    function speakWithMp3(text, token, onEndCallback, onFailCallback) {
+      const indicator = document.getElementById('speaking-indicator');
+      const chunks = splitIntoChunks(text);
+      let chunkIdx = 0;
+
+      function playNextChunk() {
+        if (token !== playbackToken) return;
+        if (chunkIdx >= chunks.length) {
+          indicator.classList.add('opacity-0');
+          if (onEndCallback) onEndCallback();
+          return;
+        }
+
+        const chunk = chunks[chunkIdx];
+        chunkIdx += 1;
+        const url = 'https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(chunk);
+        const audio = new Audio(url);
+        audio.playbackRate = speechRate;
+        audio.volume = 1.0;
+        activeAudio = audio;
+
+        let handledError = false;
+        audio.onplaying = () => {
+          if (token !== playbackToken) return;
+          showTtsNotice('');
+          indicator.classList.remove('opacity-0');
+        };
+        audio.onended = () => {
+          if (token !== playbackToken) return;
+          playNextChunk();
+        };
+        audio.onerror = () => {
+          if (handledError || token !== playbackToken) return;
+          handledError = true;
+          indicator.classList.add('opacity-0');
+          if (onFailCallback) {
+            onFailCallback();
+          } else {
+            showTtsNotice('Không tải được giọng MP3. Hãy thử đổi sang "Giọng trình duyệt" hoặc mở tệp bằng Chrome/Safari.');
+            if (onEndCallback) onEndCallback();
+          }
+        };
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            if (handledError || token !== playbackToken) return;
+            handledError = true;
+            indicator.classList.add('opacity-0');
+            if (onFailCallback) {
+              onFailCallback();
+            } else {
+              showTtsNotice('Trình duyệt đang chặn tự phát âm thanh. Bé bấm nút "Nghe lại câu này" nhé!');
+              if (onEndCallback) onEndCallback();
+            }
+          });
+        }
+      }
+
+      playNextChunk();
+    }
+
+    function speakWithWebSpeech(text, token, onEndCallback, onFailCallback) {
+      const indicator = document.getElementById('speaking-indicator');
+      if (!('speechSynthesis' in window)) {
+        if (onFailCallback) onFailCallback();
+        else if (onEndCallback) onEndCallback();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+      } catch (e) {}
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = speechRate;
+      utterance.pitch = 1.05;
+      utterance.volume = 1;
+      currentUtterance = utterance;
+
+      const selectedVoiceName = document.getElementById('voice-list-select')?.value;
+      const chosenVoice = availableVoices.find(v => v.name === selectedVoiceName)
+        || availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us'))
+        || availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (chosenVoice) utterance.voice = chosenVoice;
+
+      let started = false;
+      let finished = false;
+
+      const watchdog = setTimeout(() => {
+        if (!started && !finished && token === playbackToken) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          indicator.classList.add('opacity-0');
+          if (onFailCallback) {
+            onFailCallback();
+          } else {
+            showTtsNotice('Giọng trình duyệt không phản hồi. Hãy chọn "Giọng MP3 trực tuyến" ở trên nhé!');
+            if (onEndCallback) onEndCallback();
+          }
+        }
+      }, 1000);
+
+      utterance.onstart = () => {
+        if (token !== playbackToken) return;
+        started = true;
+        clearTimeout(watchdog);
+        showTtsNotice('');
+        indicator.classList.remove('opacity-0');
+      };
+      utterance.onend = () => {
+        if (token !== playbackToken) return;
+        finished = true;
+        clearTimeout(watchdog);
+        indicator.classList.add('opacity-0');
+        if (onEndCallback) onEndCallback();
+      };
+      utterance.onerror = () => {
+        if (token !== playbackToken) return;
+        finished = true;
+        clearTimeout(watchdog);
+        indicator.classList.add('opacity-0');
+        if (onFailCallback) {
+          onFailCallback();
+        } else {
+          showTtsNotice('Giọng trình duyệt bị chặn. Hãy chọn "Giọng MP3 trực tuyến" ở trên nhé!');
+          if (onEndCallback) onEndCallback();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakText(text, onEndCallback) {
+      stopAllSpeech();
+      const token = playbackToken;
+      const indicator = document.getElementById('speaking-indicator');
+
+      if (isMuted) {
+        indicator.classList.remove('opacity-0');
+        setTimeout(() => {
+          if (token !== playbackToken) return;
+          indicator.classList.add('opacity-0');
+          if (onEndCallback) onEndCallback();
+        }, 1000);
+        return;
+      }
+
+      if (voiceMode === 'mp3') {
+        speakWithMp3(text, token, onEndCallback, () => {
+          showTtsNotice('Đang chuyển sang giọng đọc trình duyệt...');
+          speakWithWebSpeech(text, token, onEndCallback, () => {
+            showTtsNotice('Không phát được âm thanh trong khung xem trước. Bố mẹ mở "Hiện lời thoại" bên dưới nhé!');
+            if (onEndCallback) onEndCallback();
+          });
+        });
+      } else if (voiceMode === 'webspeech') {
+        speakWithWebSpeech(text, token, onEndCallback, () => {
+          showTtsNotice('Giọng máy không phản hồi, đang tự chuyển sang giọng MP3...');
+          speakWithMp3(text, token, onEndCallback, () => {
+            showTtsNotice('Không phát được âm thanh trong khung xem trước. Bố mẹ mở "Hiện lời thoại" bên dưới nhé!');
+            if (onEndCallback) onEndCallback();
+          });
+        });
+      } else {
+        // 'auto': prefer MP3 (works inside sandboxed iframes & all browsers), fallback to Web Speech
+        speakWithMp3(text, token, onEndCallback, () => {
+          speakWithWebSpeech(text, token, onEndCallback, () => {
+            showTtsNotice('Không phát được giọng nói trong khung xem trước. Hãy tải file về mở bằng Chrome/Safari hoặc bật "Hiện lời thoại".');
+            if (onEndCallback) onEndCallback();
+          });
+        });
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      callSeconds = 0;
+      document.getElementById('call-timer').textContent = '00:00';
+      callTimerInterval = setInterval(() => {
+        callSeconds += 1;
+        document.getElementById('call-timer').textContent = formatTime(callSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+    }
+
+    function renderScenarioTabs() {
+      const container = document.getElementById('scenario-tabs');
+      container.innerHTML = '';
+      SCENARIOS.forEach((sc, idx) => {
+        const isActive = idx === currentScenarioIdx;
+        const isDone = completedScenarios.has(sc.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-3 rounded-2xl border-2 text-left transition flex items-center gap-3 ${
+          isActive
+            ? 'border-indigo-600 bg-indigo-50 shadow-sm'
+            : 'border-slate-200 bg-white hover:border-indigo-300'
+        }`;
+        btn.innerHTML = `
+          <span class="text-2xl">${sc.avatar}</span>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-sm text-slate-900 truncate">${sc.title}</div>
+            <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+              <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold">${sc.badge}</span>
+              ${isDone ? '<span class="text-emerald-600 font-bold">✓ Đã xong</span>' : ''}
+            </div>
+          </div>
+        `;
+        btn.addEventListener('click', () => selectScenario(idx));
+        container.appendChild(btn);
+      });
+      document.getElementById('score-badge').textContent = `⭐ Điểm của bé: ${completedScenarios.size} / ${SCENARIOS.length} bài`;
+    }
+
+    function renderScriptBox() {
+      const sc = SCENARIOS[currentScenarioIdx];
+      const box = document.getElementById('script-box');
+      box.innerHTML = sc.steps.map((st, idx) => `
+        <div class="p-2.5 rounded-xl border ${idx === currentStepIdx ? 'border-emerald-400 bg-emerald-950/40' : 'border-slate-800 bg-slate-900/60'}">
+          <div class="font-bold text-emerald-300 mb-0.5">Bước ${idx + 1} (${st.speaker}):</div>
+          <div class="text-white leading-relaxed">"${st.en}"</div>
+          <div class="text-slate-400 mt-1 italic">Dịch: ${st.vi}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderQuizOptions() {
+      const sc = SCENARIOS[currentScenarioIdx];
+      document.getElementById('q-extra-label').textContent = sc.extraQuestion;
+
+      renderOptionGroup('q-unit-options', sc.unitOptions, 'unit');
+      renderOptionGroup('q-caller-options', sc.callerOptions, 'caller');
+      renderOptionGroup('q-extra-options', sc.extraOptions, 'extra');
+    }
+
+    function renderOptionGroup(containerId, options, key) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      options.forEach(opt => {
+        const isSelected = selectedAnswers[key] === opt;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-semibold transition text-center ${
+          isSelected
+            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300'
+        }`;
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          playTone(520, 0.08);
+          selectedAnswers[key] = opt;
+          renderOptionGroup(containerId, options, key);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderNumberPad() {
+      const pad = document.getElementById('number-pad');
+      pad.innerHTML = '';
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].forEach(num => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 active:scale-95 font-extrabold text-lg text-slate-800 transition';
+        btn.textContent = num;
+        btn.addEventListener('click', () => {
+          playTone(440 + Number(num) * 30, 0.07);
+          const input = document.getElementById('code-input');
+          if (input.value.length < 4) {
+            input.value += num;
+          }
+        });
+        pad.appendChild(btn);
+      });
+    }
+
+    function updateCallUI() {
+      const sc = SCENARIOS[currentScenarioIdx];
+      document.getElementById('caller-avatar').textContent = sc.avatar;
+
+      if (currentStepIdx === -1) {
+        document.getElementById('caller-name-display').textContent = 'Cuộc gọi đến...';
+        document.getElementById('caller-unit-hint').textContent = 'Bé hãy nghe xem ai gọi và từ đơn vị nào nhé!';
+        document.getElementById('call-status-label').textContent = '● Đang đổ chuông...';
+        document.getElementById('step-counter').textContent = `Bước 0 / ${sc.steps.length}`;
+        document.getElementById('step-progress-bar').style.width = '0%';
+        document.getElementById('current-prompt-vi').innerHTML = 'Bấm nút xanh <strong class="text-emerald-400">Nghe máy</strong> để bắt đầu cuộc gọi!';
+        document.getElementById('idle-controls').classList.remove('hidden');
+        document.getElementById('active-controls').classList.add('hidden');
+      } else {
+        const step = sc.steps[currentStepIdx];
+        document.getElementById('caller-name-display').textContent = 'Đang kết nối...';
+        document.getElementById('caller-unit-hint').textContent = 'Hãy lắng nghe thật kỹ!';
+        document.getElementById('call-status-label').textContent = '● Đang trong cuộc gọi';
+        document.getElementById('step-counter').textContent = `Bước ${currentStepIdx + 1} / ${sc.steps.length}`;
+        const pct = Math.round(((currentStepIdx + 1) / sc.steps.length) * 100);
+        document.getElementById('step-progress-bar').style.width = `${pct}%`;
+        document.getElementById('current-prompt-vi').textContent = `💡 Gợi ý: ${step.tip}`;
+        document.getElementById('idle-controls').classList.add('hidden');
+        document.getElementById('active-controls').classList.remove('hidden');
+
+        const nextBtn = document.getElementById('btn-next-step');
+        if (currentStepIdx >= sc.steps.length - 1) {
+          nextBtn.innerHTML = '<span>🏁</span> Kết thúc gọi';
+        } else {
+          nextBtn.innerHTML = '<span>⏭️</span> Câu tiếp theo';
+        }
+      }
+      renderScriptBox();
+    }
+
+    function selectScenario(idx) {
+      stopAllSpeech();
+      stopTimer();
+      currentScenarioIdx = idx;
+      currentStepIdx = -1;
+      resetQuizInputs();
+      renderScenarioTabs();
+      renderQuizOptions();
+      updateCallUI();
+    }
+
+    function resetQuizInputs() {
+      selectedAnswers = { unit: '', caller: '', extra: '' };
+      document.getElementById('code-input').value = '';
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.add('hidden');
+      fb.textContent = '';
+      renderQuizOptions();
+    }
+
+    function playCurrentStep() {
+      const sc = SCENARIOS[currentScenarioIdx];
+      if (currentStepIdx >= 0 && currentStepIdx < sc.steps.length) {
+        updateCallUI();
+        speakText(sc.steps[currentStepIdx].en);
+      }
+    }
+
+    function playAllSteps(idx = 0) {
+      const sc = SCENARIOS[currentScenarioIdx];
+      if (idx >= sc.steps.length) return;
+      currentStepIdx = idx;
+      updateCallUI();
+      speakText(sc.steps[idx].en, () => {
+        if (currentStepIdx === idx && idx + 1 < sc.steps.length) {
+          setTimeout(() => playAllSteps(idx + 1), 900);
+        }
+      });
+    }
+
+    function checkAnswers() {
+      const sc = SCENARIOS[currentScenarioIdx];
+      const codeVal = document.getElementById('code-input').value.trim();
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+
+      const errors = [];
+      if (selectedAnswers.unit !== sc.unitName) errors.push('Câu 1 (Đơn vị gọi đến)');
+      if (selectedAnswers.caller !== sc.callerName) errors.push('Câu 2 (Tên người gọi)');
+      if (selectedAnswers.extra !== sc.extraCorrect) errors.push('Câu 3 (Thông tin thêm)');
+      if (codeVal !== sc.code) errors.push('Câu 4 (Mã đăng nhập 4 chữ số)');
+
+      if (errors.length === 0) {
+        completedScenarios.add(sc.id);
+        renderScenarioTabs();
+        fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        fb.innerHTML = `🎉 <strong>Xuất sắc quá bé ơi!</strong> Bé đã nghe đúng cả 4 câu và mở khóa thành công tài khoản <strong>${sc.unitName}</strong> với mã <strong>${sc.code}</strong>!`;
+        playTone(523, 0.1);
+        setTimeout(() => playTone(659, 0.1), 100);
+        setTimeout(() => playTone(784, 0.2), 200);
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      } else {
+        playTone(220, 0.2, 'sawtooth');
+        fb.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+        fb.innerHTML = `🤔 Bé kiểm tra lại nhé! Các mục chưa đúng: <strong>${errors.join(', ')}</strong>. Bé bấm <em>"Nghe lại câu này"</em> để nghe kỹ hơn nha!`;
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('btn-answer-call').addEventListener('click', () => {
+      playRingtone();
+      startTimer();
+      currentStepIdx = 0;
+      playCurrentStep();
+    });
+
+    document.getElementById('btn-replay-step').addEventListener('click', () => {
+      playCurrentStep();
+    });
+
+    document.getElementById('btn-next-step').addEventListener('click', () => {
+      const sc = SCENARIOS[currentScenarioIdx];
+      if (currentStepIdx < sc.steps.length - 1) {
+        currentStepIdx += 1;
+        playCurrentStep();
+      } else {
+        stopAllSpeech();
+        stopTimer();
+        currentStepIdx = -1;
+        updateCallUI();
+        document.getElementById('current-prompt-vi').textContent = '📞 Cuộc gọi đã kết thúc! Bé hãy điền đáp án vào phiếu bên phải nhé.';
+      }
+    });
+
+    document.getElementById('btn-listen-all').addEventListener('click', () => {
+      startTimer();
+      playAllSteps(0);
+    });
+
+    document.getElementById('btn-speed-slow').addEventListener('click', () => {
+      speechRate = 0.75;
+      document.getElementById('btn-speed-slow').className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-indigo-600 text-white transition';
+      document.getElementById('btn-speed-normal').className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+    });
+
+    document.getElementById('btn-speed-normal').addEventListener('click', () => {
+      speechRate = 0.95;
+      document.getElementById('btn-speed-normal').className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-indigo-600 text-white transition';
+      document.getElementById('btn-speed-slow').className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+    });
+
+    document.getElementById('voice-mode-select').addEventListener('change', (e) => {
+      voiceMode = e.target.value;
+      const wrap = document.getElementById('voice-select-wrap');
+      if (voiceMode === 'webspeech') {
+        populateVoiceList();
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      showTtsNotice('');
+    });
+
+    document.getElementById('btn-test-voice').addEventListener('click', () => {
+      playRingtone();
+      speakText('Hello! Can you hear me? One, two, three!');
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+      isMuted = !isMuted;
+      if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      e.currentTarget.textContent = isMuted ? '🔇 Âm thanh: Tắt' : '🔊 Âm thanh: Bật';
+    });
+
+    document.getElementById('btn-toggle-script').addEventListener('click', () => {
+      isScriptVisible = !isScriptVisible;
+      const box = document.getElementById('script-box');
+      const state = document.getElementById('script-toggle-state');
+      if (isScriptVisible) {
+        box.classList.remove('hidden');
+        state.textContent = 'Đang hiện';
+      } else {
+        box.classList.add('hidden');
+        state.textContent = 'Đang ẩn';
+      }
+    });
+
+    document.getElementById('btn-clear-code').addEventListener('click', () => {
+      document.getElementById('code-input').value = '';
+    });
+
+    document.getElementById('code-input').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+    });
+
+    document.getElementById('btn-check-answers').addEventListener('click', checkAnswers);
+    document.getElementById('btn-reset-quiz').addEventListener('click', resetQuizInputs);
+
+
+    // Prevent accidental double-tap zoom on iPad/iOS while preserving 2-finger pinch zoom
+    let lastTouchEndTime = 0;
+    document.addEventListener('touchend', (e) => {
+      if (e.touches && e.touches.length > 1) return;
+      const now = Date.now();
+      if (now - lastTouchEndTime <= 320) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') {
+          e.preventDefault();
+        }
+      }
+      lastTouchEndTime = now;
+    }, { passive: false });
+
+    // Init
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+    renderScenarioTabs();
+    renderQuizOptions();
+    renderNumberPad();
+    updateCallUI();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Cuộc Gọi Tiếng Anh Cho Bé (7 Tuổi)",
+  "short_name": "Nghe Tiếng Anh",
+  "description": "Ứng dụng giả lập cuộc gọi tiếng Anh giúp bé 7 tuổi luyện nghe mã đăng nhập và thông tin đơn vị gọi đến.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#e0f2fe",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
